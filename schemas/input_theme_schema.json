@@ -1,0 +1,63 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "InputThemeSchema",
+  "description": "Flexible JSON Schema specification for validating input YAML theme files in ai-prompt-toolkit.",
+  "type": "object",
+  "required": ["themes"],
+  "properties": {
+    "global-cfg": {
+      "type": "object",
+      "description": "Global configuration block providing fallbacks for themes",
+      "properties": {
+        "group-size": { "type": "integer", "minimum": 1 },
+        "aspect_ratio": { "type": "string" },
+        "composition": { "type": ["string", "null"] },
+        "environment": { "type": ["string", "null"] },
+        "style": { "type": "string" },
+        "style-preambula-weight": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "base-model": { "type": "string" },
+        "min_prompt_length": { "type": "integer" },
+        "prefer_prompt_length": { "type": "integer" },
+        "max_prompt_length": { "type": "integer" }
+      },
+      "additionalProperties": true
+    },
+    "themes": {
+      "type": "array",
+      "description": "Array of theme specifications (supports string, simple object, or hierarchical object)",
+      "items": {
+        "oneOf": [
+          {
+            "type": "string",
+            "description": "Schema 1: Scalar string theme"
+          },
+          {
+            "type": "object",
+            "description": "Schema 2 & 3: Theme specification object",
+            "properties": {
+              "name": { "type": ["string", "null"] },
+              "theme": { "type": ["string", "null"] },
+              "directive": { "type": ["string", "null"] },
+              "description": { "type": ["string", "null"] },
+              "group-size": { "type": "integer", "minimum": 1 },
+              "aspect_ratio": { "type": ["string", "null"] },
+              "subject": { "type": ["string", "null"] },
+              "composition": { "type": ["string", "null"] },
+              "environment": { "type": ["string", "null"] },
+              "style": { "type": ["string", "null"] },
+              "variations": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "additionalProperties": true
+          }
+        ]
+      }
+    }
+  },
+  "additionalProperties": true
+}

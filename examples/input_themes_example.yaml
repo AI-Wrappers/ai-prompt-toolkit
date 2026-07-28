@@ -1,0 +1,82 @@
+# ==============================================================================
+# FULL YAML SPECIFICATION & CONFIGURATION TEMPLATE FOR FLUX PROMPT GENERATOR
+# ==============================================================================
+# Правила успадкування (Cascading Rules):
+# Variation Level -> Theme Level -> Global Level -> Default Values
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# 1. ГЛОБАЛЬНА КОНФІГУРАЦІЯ (GLOBAL-CFG)
+# ------------------------------------------------------------------------------
+global-cfg:
+  # group-size (int, optional): Кількість картинок/промптів у групі.
+  # Скоуп: Global -> Theme | Default: 5
+  group-size: 5
+
+  # aspect_ratio (string, optional): Співвідношення сторін ("1:1", "16:9", "9:16", "4:3", "3:4", "3:2").
+  # Скоуп: Global -> Theme -> Variation | Default: "1:1"
+  aspect_ratio: "1:1"
+
+  # composition (string, optional): Глобальна композиція/ракурс для ВСІХ тем у файлі.
+  # Скоуп: Global -> Theme -> Variation | Default: None
+  composition: "wide cinematic shot, dramatic lighting"
+
+  # environment (string, optional): Глобальне оточення/фон для ВСІХ тем у файлі.
+  # Скоуп: Global -> Theme -> Variation | Default: None
+  environment: "cyberpunk city metropolis, night atmosphere"
+
+  # style (string, optional): Загальний стильовий анкор (оптика, рендер, арт-стиль).
+  # Скоуп: Global -> Theme -> Variation | Default: ""
+  style: "cinematic photo, 35mm, high contrast"
+
+  # style-preambula-weight (float, optional): Вага впливу зовнішньої преамбули (0.0 ... 1.0).
+  # Скоуп: Global | Default: 0.0
+  style-preambula-weight: 0.4
+
+  # Модель або технічні параметри генерації для скрипта (опціонально)
+  base-model: flux.1-dev
+  min_prompt_length: 77 #in tokens
+  prefer_prompt_length: 120 #in tokens
+  max_prompt_length: 300 #in tokens
+
+# ------------------------------------------------------------------------------
+# 2. МАСИВ ТЕМ (THEMES) - ПІДТРИМКА 3 СХЕМ
+# ------------------------------------------------------------------------------
+themes:
+
+  # ============================================================================
+  # СХЕМА 1: Найпростіша (Скалярний рядок)
+  # ============================================================================
+  - "Cyberpunk street vendors under heavy neon rain"
+
+
+  # ============================================================================
+  # СХЕМА 2: Проста універсальна (Описова з директивою)
+  # ============================================================================
+  - name: _                                    # '_' вказує ШІ згенерувати лаконічну назву англійською
+    theme: Cyberpunk Street                    # Короткий заголовок теми
+    directive: "must contain only people as main subject"  # ЖОРСТКЕ ОБМЕЖЕННЯ (Hard Constraint)
+    description: |
+      A very detailed description of a futuristic street filled with shops,
+      holographic ads, and dense night atmosphere.
+      It spans across multiple lines cleanly.
+
+
+  # ============================================================================
+  # СХЕМА 3: Детальна (Повний контроль ієрархії, варіацій та відношень)
+  # ============================================================================
+  - name: Cyberpunk Vendors                   # Назва теми / ідентифікатор групи
+    group-size: 25                            # Перевизначає global-cfg (буде 25 шт)
+    aspect_ratio: "16:9"                      # Перевизначає global-cfg aspect_ratio
+    subject: cybernetic character
+    composition: medium shot, eye level
+    environment: wet rainy alleyway, neon cyan signs
+    style: 35mm street photo, volumetric lighting
+    variations:
+      - subject: noodle bar chef cooking steaming ramen
+        composition: close-up on hands and bowl
+      - subject: cybernetic mechanic repairing a flying drone
+        aspect_ratio: "3:4"                    # Перевизначає aspect_ratio теми
+        environment: cluttered futuristic garage
+      - subject: street courier waiting under rain shelter
+      - composition: extreme low angle looking up
