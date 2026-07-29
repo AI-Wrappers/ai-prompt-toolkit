@@ -18,14 +18,14 @@ It bridges **deterministic Python automation** (YAML parsing, token counting via
 You can install this skill directly into your agent workspace using `npx skills`:
 
 ```bash
-npx skills add <username>/ai-prompt-toolkit
+npx skills add AI-Wrappers/ai-prompt-toolkit
 ```
 
 ### 2. Manual / Git Clone Installation
 Alternatively, clone or copy this repository into your `.agents/skills/` directory:
 
 ```bash
-git clone https://github.com/<username>/ai-prompt-toolkit.git .agents/skills/ai-prompt-toolkit
+git clone https://github.com/AI-Wrappers/ai-prompt-toolkit.git .agents/skills/ai-prompt-toolkit
 ```
 
 ### 💡 Zero-Setup Execution (`uv` Auto-Environment)
@@ -153,14 +153,14 @@ uv run python scripts/run_toolkit.py merge chunk1.json chunk2.json --owner arti 
 Скіл можна додати у ваш робочий простір прямо через `npx skills`:
 
 ```bash
-npx skills add <username>/ai-prompt-toolkit
+npx skills add AI-Wrappers/ai-prompt-toolkit
 ```
 
 ### 2. Встановлення вручну / Git Clone
 Або склонуйте/скопіюйте репозиторій у папку `.agents/skills/`:
 
 ```bash
-git clone https://github.com/<username>/ai-prompt-toolkit.git .agents/skills/ai-prompt-toolkit
+git clone https://github.com/AI-Wrappers/ai-prompt-toolkit.git .agents/skills/ai-prompt-toolkit
 ```
 
 ### 💡 Авто-розгортання без збірки (Zero-Setup `uv`)
