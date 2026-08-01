@@ -10,11 +10,6 @@ Handles 3 input theme schemas:
 
 Cascading Priority:
   Variation Level -> Theme Level -> Global Level (global-cfg) -> Defaults
-
-Chunking Strategy:
-  - 'group-size' defines the number of prompt variations to generate INSIDE each theme group.
-  - Chunking for LLM batching can be split by number of themes OR by total target prompt count per batch
-    (e.g., max 25-30 prompts per generation turn to prevent output truncation).
 """
 
 import sys
@@ -158,26 +153,21 @@ def parse_and_resolve_themes(data: Dict[str, Any]) -> List[Dict[str, Any]]:
     return resolved_themes
 
 
-def chunk_themes_by_prompt_budget(themes: List[Dict[str, Any]], max_prompts_per_chunk: int = 25) -> List[List[Dict[str, Any]]]:
-    """
-    Dynamically chunks themes based on total expected prompts (group-size).
-    Guarantees that no chunk exceeds max_prompts_per_chunk (unless a single theme group-size is larger).
-    """
-    chunks: List[List[Dict[str, Any]]] = []
-    current_chunk: List[Dict[str, Any]] = []
-    current_prompt_count = 0
+def chunk_themes_by_prompt_budget(resolved_themes: List[Dict[str, Any]], max_prompts_per_chunk: int = 25) -> List[List[Dict[str, Any]]]:
+    """Splits resolved themes into chunks so total prompts per chunk <= max_prompts_per_chunk."""
+    chunks = []
+    current_chunk = []
+    current_prompts = 0
 
-    for theme in themes:
-        g_size = theme.get("group_size", 5)
-
-        # If adding this theme exceeds budget and current chunk is non-empty, start a new chunk
-        if current_prompt_count + g_size > max_prompts_per_chunk and current_chunk:
+    for theme in resolved_themes:
+        group_size = theme.get("group_size", 5)
+        if current_chunk and (current_prompts + group_size > max_prompts_per_chunk):
             chunks.append(current_chunk)
             current_chunk = [theme]
-            current_prompt_count = g_size
+            current_prompts = group_size
         else:
             current_chunk.append(theme)
-            current_prompt_count += g_size
+            current_prompts += group_size
 
     if current_chunk:
         chunks.append(current_chunk)
@@ -188,9 +178,6 @@ def chunk_themes_by_prompt_budget(themes: List[Dict[str, Any]], max_prompts_per_
 def main():
     parser = argparse.ArgumentParser(description="Deterministic Theme Parser & Resolver")
     parser.add_argument("input_yaml", type=Path, help="Path to input YAML file")
-    parser.add_argument("--chunk-size", type=int, default=None, help="Fixed number of themes per chunk")
-    parser.add_argument("--max-prompts-per-chunk", type=int, default=25, help="Max target generated prompts per chunk turn (default: 25)")
-    parser.add_argument("--chunk-index", type=int, default=None, help="Return specific 0-based chunk index")
     parser.add_argument("--output-json", type=Path, default=None, help="Save output resolved themes to JSON")
     args = parser.parse_args()
 
@@ -201,22 +188,7 @@ def main():
     yaml_data = load_yaml(args.input_yaml)
     resolved = parse_and_resolve_themes(yaml_data)
 
-    if args.chunk_size:
-        # Fixed theme count chunking
-        chunks = [resolved[i : i + args.chunk_size] for i in range(0, len(resolved), args.chunk_size)]
-    else:
-        # Dynamic prompt-budget chunking based on group-size
-        chunks = chunk_themes_by_prompt_budget(resolved, max_prompts_per_chunk=args.max_prompts_per_chunk)
-
-    if args.chunk_index is not None:
-        if 0 <= args.chunk_index < len(chunks):
-            result = {"total_chunks": len(chunks), "chunk_index": args.chunk_index, "themes": chunks[args.chunk_index]}
-        else:
-            print(f"Error: chunk-index {args.chunk_index} out of range (total chunks: {len(chunks)}).", file=sys.stderr)
-            sys.exit(1)
-    else:
-        result = {"total_themes": len(resolved), "total_chunks": len(chunks), "chunks": chunks}
-
+    result = {"total_themes": len(resolved), "themes": resolved}
     json_str = json.dumps(result, indent=2, ensure_ascii=False)
 
     if args.output_json:
